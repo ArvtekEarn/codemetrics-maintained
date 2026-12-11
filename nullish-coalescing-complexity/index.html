@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Does ?? (nullish coalescing) add cyclomatic complexity? CodeMetrics vs SonarQube</title>
+<meta name="description" content="SonarQube counts ?? like || in complexity; CodeMetrics 1.26.1 added nothing for it, so numbers differed. CodeMetrics (Maintained) counts ?? and ??= (configurable), and &amp;&amp;= and ||= like &amp;&amp; and ||.">
+<link rel="canonical" href="https://arvtekearn.github.io/codemetrics-maintained/nullish-coalescing-complexity/">
+<meta property="og:type" content="article"><meta property="og:title" content="Does ?? (nullish coalescing) add cyclomatic complexity? CodeMetrics vs SonarQube">
+<meta property="og:description" content="SonarQube counts ?? like || in complexity; CodeMetrics 1.26.1 added nothing for it, so numbers differed. CodeMetrics (Maintained) counts ?? and ??= (configurable), and &amp;&amp;= and ||= like &amp;&amp; and ||."><meta property="og:url" content="https://arvtekearn.github.io/codemetrics-maintained/nullish-coalescing-complexity/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#1e5aa8;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#6ea8ff;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap;display:inline-block}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto}code{background:var(--code);padding:1px 4px;border-radius:4px}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+blockquote{margin:0;padding:4px 14px;border-left:4px solid var(--bd);color:var(--mut)}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Does ?? (nullish coalescing) add cyclomatic complexity? CodeMetrics vs SonarQube", "description": "SonarQube counts ?? like || in complexity; CodeMetrics 1.26.1 added nothing for it, so numbers differed. CodeMetrics (Maintained) counts ?? and ??= (configurable), and &&= and ||= like && and ||.", "url": "https://arvtekearn.github.io/codemetrics-maintained/nullish-coalescing-complexity/", "dateModified": "2026-12-11"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/codemetrics-maintained/">CodeMetrics (Maintained)</a><nav><a href="https://arvtekearn.github.io/codemetrics-maintained/">Home</a><a href="https://arvtekearn.github.io/codemetrics-maintained/cursor-vscodium-open-vsx/">Cursor / VSCodium</a><a href="https://arvtekearn.github.io/codemetrics-maintained/vue-script-setup-complexity/">Vue / Svelte</a><a href="https://arvtekearn.github.io/codemetrics-maintained/nullish-coalescing-complexity/">?? complexity</a><a href="https://arvtekearn.github.io/codemetrics-maintained/nested-functions-complexity/">Nested functions</a><a href="https://arvtekearn.github.io/codemetrics-maintained/cyclomatic-complexity-vscode/">How it&#x27;s computed</a><a href="https://arvtekearn.github.io/codemetrics-maintained/codemetrics-alternative/">Why a fork</a><a href="https://arvtekearn.github.io/codemetrics-maintained/faq/">FAQ</a></nav></header>
+<main>
+
+<h1>Nullish coalescing (<code>??</code>) and complexity</h1>
+<p class="lead"><code>a ?? b</code> is a branch, exactly like <code>a || b</code>: the right side runs only in
+some cases. SonarQube counts both. CodeMetrics 1.26.1 counted <code>||</code> but added nothing for
+<code>??</code>, so a team comparing the two tools saw different numbers (<a href="https://github.com/kisstkondoros/codemetrics/issues/122">#122</a>, October 2025).</p>
+<h2>Example</h2>
+<pre><code>function displayName(user?: { nick?: string; name?: string; email?: string }) {
+    return user?.nick ?? user?.name ?? user?.email ?? "anonymous";
+}</code></pre>
+<table>
+<tr><th></th><th>Complexity</th></tr>
+<tr><td>CodeMetrics 1.26.1 (<code>??</code> ignored)</td><td>2</td></tr>
+<tr><td>CodeMetrics (Maintained), default</td><td>5</td></tr>
+<tr><td>Same function written with <code>||</code>, either version</td><td>5</td></tr>
+</table>
+<p>Computed with the fork's parser, 11 December 2026; the 1.26.1 figure is the same parser with
+<code>??</code> set to 0, which is what 1.26.1 did.</p>
+<h2>What counts now</h2>
+<ul>
+<li><code>??</code> and <code>??=</code>: <code>codemetrics.nodeconfiguration.NullishCoalescing</code>, default
+<code>1</code>. Set it to <code>0</code> to get the old numbers back.</li>
+<li><code>&amp;&amp;=</code> and <code>||=</code> count like <code>&amp;&amp;</code> and <code>||</code>
+(<code>nodeconfiguration.BinaryExpression</code>).</li>
+<li>Optional chaining <code>?.</code> is not counted (as in 1.26.1).</li>
+</ul>
+<p>Clicking the lens lists each &ldquo;Nullish coalescing (?? or ??=)&rdquo; entry with its line, so you can see
+where the number comes from.</p>
+
+<h2>Install</h2>
+<ul>
+<li><strong>VS Code</strong>: the Marketplace listing (<code>arvtekearn.codemetrics-maintained</code>) is <em>coming soon</em>. Until then, download the <code>.vsix</code> from <a href="https://open-vsx.org/extension/arvtekearn/codemetrics-maintained">Open VSX</a> or the <a href="https://github.com/ArvtekEarn/codemetrics-maintained/releases/latest">GitHub release</a>, then Extensions view &rarr; <code>&hellip;</code> menu &rarr; <em>Install from VSIX&hellip;</em>, or <code>code --install-extension codemetrics-maintained.vsix</code>.</li>
+<li><strong>Cursor, VSCodium, Windsurf, Gitpod, Eclipse Theia</strong>: <a href="https://open-vsx.org/extension/arvtekearn/codemetrics-maintained">Open VSX</a>
+(search &ldquo;CodeMetrics (Maintained)&rdquo; in the Extensions view), or <code>codium --install-extension arvtekearn.codemetrics-maintained</code>.</li>
+</ul>
+<p>Then disable the original <strong>CodeMetrics</strong> (<code>kisstkondoros.vscode-codemetrics</code>): both read the same <code>codemetrics.*</code> settings, so with both enabled every lens shows twice.
+The fork offers to show it to you once. Your existing configuration keeps working.</p>
+
+
+<p class="help"><strong>Something not working?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/codemetrics-maintained/issues/new">GitHub</a> with a code sample and your settings: it gets read and answered.</p>
+</main>
+<footer>MIT. Fork of CodeMetrics and tsmetrics-core &copy; Tam&aacute;s Kiss. Not affiliated with Microsoft or the original authors. Updated 2026-12-11.
+<a href="https://github.com/ArvtekEarn/codemetrics-maintained">Source</a> &middot; Marketplace: coming soon &middot; <a href="https://open-vsx.org/extension/arvtekearn/codemetrics-maintained">Open VSX</a>
+&middot; Other maintained forks: <a href="https://arvtekearn.github.io/doxygen-comments-maintained/">Doxygen Comment Generator (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/autodocstring-maintained/">autoDocstring (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/import-cost-maintained/">Import Cost (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/bash-debug-maintained/">Bash Debug (Maintained)</a></footer>
+</body></html>

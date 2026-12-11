@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyclomatic complexity in VS Code: a code lens per function (how it is computed)</title>
+<meta name="description" content="Show the cyclomatic complexity of each function in VS Code as a code lens. How CodeMetrics computes it, the default thresholds (5, 10, 25), how to tune it per team, and how it differs from cognitive complexity.">
+<link rel="canonical" href="https://arvtekearn.github.io/codemetrics-maintained/cyclomatic-complexity-vscode/">
+<meta property="og:type" content="article"><meta property="og:title" content="Cyclomatic complexity in VS Code: a code lens per function (how it is computed)">
+<meta property="og:description" content="Show the cyclomatic complexity of each function in VS Code as a code lens. How CodeMetrics computes it, the default thresholds (5, 10, 25), how to tune it per team, and how it differs from cognitive complexity."><meta property="og:url" content="https://arvtekearn.github.io/codemetrics-maintained/cyclomatic-complexity-vscode/">
+<style>
+:root{--fg:#1d2330;--mut:#5b6475;--acc:#1e5aa8;--bg:#fff;--code:#f4f5f8;--bd:#e3e6ec}
+@media (prefers-color-scheme:dark){:root{--fg:#e6e8ee;--mut:#9aa3b5;--acc:#6ea8ff;--bg:#12151c;--code:#1c212b;--bd:#2a303c}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--fg);background:var(--bg)}
+header,main,footer{max-width:820px;margin:0 auto;padding:0 20px}
+header{padding-top:18px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}
+nav{font-size:14px;margin-top:6px}nav a{margin-right:12px;white-space:nowrap;display:inline-block}
+a{color:var(--acc)}h1{font-size:1.9em;line-height:1.25;margin:.8em 0 .4em}h2{margin-top:1.6em}
+pre,code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto}code{background:var(--code);padding:1px 4px;border-radius:4px}
+pre code{background:none;padding:0}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+.lead{font-size:1.1em;color:var(--mut)}.help{border-left:4px solid var(--acc);padding:6px 12px;background:var(--code);border-radius:4px}
+.cta a{display:inline-block;margin:4px 8px 4px 0;padding:8px 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none}
+blockquote{margin:0;padding:4px 14px;border-left:4px solid var(--bd);color:var(--mut)}
+footer{font-size:13px;color:var(--mut);border-top:1px solid var(--bd);margin-top:40px;padding-top:12px;padding-bottom:30px}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Cyclomatic complexity in VS Code: a code lens per function (how it is computed)", "description": "Show the cyclomatic complexity of each function in VS Code as a code lens. How CodeMetrics computes it, the default thresholds (5, 10, 25), how to tune it per team, and how it differs from cognitive complexity.", "url": "https://arvtekearn.github.io/codemetrics-maintained/cyclomatic-complexity-vscode/", "dateModified": "2026-12-11"}</script>
+</head><body>
+<header><a class="brand" href="https://arvtekearn.github.io/codemetrics-maintained/">CodeMetrics (Maintained)</a><nav><a href="https://arvtekearn.github.io/codemetrics-maintained/">Home</a><a href="https://arvtekearn.github.io/codemetrics-maintained/cursor-vscodium-open-vsx/">Cursor / VSCodium</a><a href="https://arvtekearn.github.io/codemetrics-maintained/vue-script-setup-complexity/">Vue / Svelte</a><a href="https://arvtekearn.github.io/codemetrics-maintained/nullish-coalescing-complexity/">?? complexity</a><a href="https://arvtekearn.github.io/codemetrics-maintained/nested-functions-complexity/">Nested functions</a><a href="https://arvtekearn.github.io/codemetrics-maintained/cyclomatic-complexity-vscode/">How it&#x27;s computed</a><a href="https://arvtekearn.github.io/codemetrics-maintained/codemetrics-alternative/">Why a fork</a><a href="https://arvtekearn.github.io/codemetrics-maintained/faq/">FAQ</a></nav></header>
+<main>
+
+<h1>Cyclomatic complexity in VS Code</h1>
+<p class="lead">CodeMetrics (Maintained) puts a lens above each function, method and class: &ldquo;Complexity is 7 It's time to
+do something&hellip;&rdquo;, with a coloured square at the end of the line and a mark in the overview ruler.</p>
+<h2>How the number is computed</h2>
+<p>The file is parsed (TypeScript 6.0 parser for TS/JS, a Lua parser for Lua) and each node adds a configurable
+amount: <code>if</code>, <code>else</code>, <code>case</code>, <code>catch</code>, loops, <code>? :</code>,
+<code>&amp;&amp;</code>, <code>||</code>, <code>??</code> and <code>return</code> add 1 each by default. A function
+shows the sum of what is inside it; a class shows its most complex member. It is a close approximation of
+<a href="https://en.wikipedia.org/wiki/Cyclomatic_complexity">cyclomatic complexity</a>, not a standard metric, and
+it is not SonarSource's <em>cognitive</em> complexity (which weights nesting).</p>
+<h2>Default levels</h2>
+<table>
+<tr><th>From</th><th>Level</th><th>Lens text</th></tr>
+<tr><td>0</td><td>low</td><td>Everything is cool!</td></tr>
+<tr><td>5</td><td>normal</td><td>It's time to do something...</td></tr>
+<tr><td>10</td><td>high</td><td>You must be kidding</td></tr>
+<tr><td>25</td><td>extreme</td><td>Bloody hell...</td></tr>
+</table>
+<p>Lenses below 3 are hidden (<code>codemetrics.basics.CodeLensHiddenUnder</code>).</p>
+<h2>Tune it for your team</h2>
+<p>Put the settings in <code>.vscode/settings.json</code> so everyone sees the same numbers. For example, if you
+like guard clauses and long <code>switch</code> statements are fine with you:</p>
+<pre><code>"codemetrics.nodeconfiguration.ReturnStatement": 0,
+"codemetrics.nodeconfiguration.CaseClause": 0,
+"codemetrics.nodeconfiguration.DefaultClause": 0,
+"codemetrics.basics.ComplexityLevelHigh": 15,
+"codemetrics.basics.Exclude": ["**/*.spec.ts"]</code></pre>
+<p>Click a lens for the list of what adds up to its number, and jump to each item.</p>
+<h2>Commands</h2>
+<p><strong>CodeMetrics: Toggle code metrics</strong> (<code>codemetrics.toggleCodeMetricsDisplayed</code>) and
+<strong>Toggle code lenses for arrow functions</strong> (<code>codemetrics.toggleCodeMetricsForArrowFunctions</code>);
+bind them in keybindings.json. In the fork, the toggles also hide the squares and no longer edit your file.</p>
+
+<h2>Install</h2>
+<ul>
+<li><strong>VS Code</strong>: the Marketplace listing (<code>arvtekearn.codemetrics-maintained</code>) is <em>coming soon</em>. Until then, download the <code>.vsix</code> from <a href="https://open-vsx.org/extension/arvtekearn/codemetrics-maintained">Open VSX</a> or the <a href="https://github.com/ArvtekEarn/codemetrics-maintained/releases/latest">GitHub release</a>, then Extensions view &rarr; <code>&hellip;</code> menu &rarr; <em>Install from VSIX&hellip;</em>, or <code>code --install-extension codemetrics-maintained.vsix</code>.</li>
+<li><strong>Cursor, VSCodium, Windsurf, Gitpod, Eclipse Theia</strong>: <a href="https://open-vsx.org/extension/arvtekearn/codemetrics-maintained">Open VSX</a>
+(search &ldquo;CodeMetrics (Maintained)&rdquo; in the Extensions view), or <code>codium --install-extension arvtekearn.codemetrics-maintained</code>.</li>
+</ul>
+<p>Then disable the original <strong>CodeMetrics</strong> (<code>kisstkondoros.vscode-codemetrics</code>): both read the same <code>codemetrics.*</code> settings, so with both enabled every lens shows twice.
+The fork offers to show it to you once. Your existing configuration keeps working.</p>
+
+
+<p class="help"><strong>Something not working?</strong> Open an issue on <a href="https://github.com/ArvtekEarn/codemetrics-maintained/issues/new">GitHub</a> with a code sample and your settings: it gets read and answered.</p>
+</main>
+<footer>MIT. Fork of CodeMetrics and tsmetrics-core &copy; Tam&aacute;s Kiss. Not affiliated with Microsoft or the original authors. Updated 2026-12-11.
+<a href="https://github.com/ArvtekEarn/codemetrics-maintained">Source</a> &middot; Marketplace: coming soon &middot; <a href="https://open-vsx.org/extension/arvtekearn/codemetrics-maintained">Open VSX</a>
+&middot; Other maintained forks: <a href="https://arvtekearn.github.io/doxygen-comments-maintained/">Doxygen Comment Generator (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/autodocstring-maintained/">autoDocstring (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/import-cost-maintained/">Import Cost (Maintained)</a> &middot; <a href="https://arvtekearn.github.io/bash-debug-maintained/">Bash Debug (Maintained)</a></footer>
+</body></html>
