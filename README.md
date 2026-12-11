@@ -312,3 +312,7 @@ Licensed under MIT
 
 CodeMetrics and tsmetrics-core by Tamás Kiss, MIT. This fork: ArvtekEarn, MIT. Issues and pull requests welcome at
 https://github.com/ArvtekEarn/codemetrics-maintained.
+
+---
+
+Built with AI coding agents; every release is reviewed and approved by the maintainer.
