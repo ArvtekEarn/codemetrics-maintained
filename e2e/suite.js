@@ -6,10 +6,10 @@ const vscode = require("vscode");
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function lensesOf(uri, wantAtLeast = 1) {
+async function lensesOf(uri, wantAtLeast = 1, title = /^Complexity is/) {
     for (let t = 0; t < 60; t++) {
         const lenses = (await vscode.commands.executeCommand("vscode.executeCodeLensProvider", uri, 100)) || [];
-        const ours = lenses.filter((l) => l.command && /^Complexity is/.test(l.command.title));
+        const ours = lenses.filter((l) => l.command && title.test(l.command.title));
         if (ours.length >= wantAtLeast) {
             return ours;
         }
@@ -53,12 +53,12 @@ exports.run = async function () {
         assert.strictEqual((await lensesOf(ts)).length, 1);
     });
 
-    await check("Settings change applies without reopening (SeparateNestedFunctions)", async () => {
+    await check("Settings change applies without reopening (ComplexityTemplate)", async () => {
         const cfg = vscode.workspace.getConfiguration("codemetrics.basics");
         await cfg.update("ComplexityTemplate", "CC {0}", vscode.ConfigurationTarget.Workspace);
         await sleep(1000);
-        const lenses = await lensesOf(ts);
-        assert.match(lenses[0].command.title, /^CC \d+$/);
+        const lenses = await lensesOf(ts, 1, /^CC \d+$/);
+        assert.strictEqual(lenses.length, 1, "template not applied");
         await cfg.update("ComplexityTemplate", undefined, vscode.ConfigurationTarget.Workspace);
     });
 
