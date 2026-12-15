@@ -308,6 +308,10 @@ They can be bound in the keybindings.json (File -> Preferences -> Keyboard Short
 
 Licensed under MIT
 
+## Support
+
+Free and open source, and it stays free. If it saves you time, you can [chip in what you like](https://arvtek.gumroad.com/l/support) (pay what you want): it pays for the fixes and for testing each new VS Code release.
+
 ## Credits and licence
 
 CodeMetrics and tsmetrics-core by Tamás Kiss, MIT. This fork: ArvtekEarn, MIT. Issues and pull requests welcome at
