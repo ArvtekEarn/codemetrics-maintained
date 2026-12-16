@@ -6,7 +6,7 @@
     },
     "publisher": "arvtekearn",
     "license": "MIT",
-    "version": "1.27.0",
+    "version": "1.27.1",
     "displayName": "CodeMetrics (Maintained)",
     "icon": "images/icon.png",
     "engines": {
@@ -1248,8 +1248,5 @@
     "bugs": {
         "url": "https://github.com/ArvtekEarn/codemetrics-maintained/issues"
     },
-    "homepage": "https://github.com/ArvtekEarn/codemetrics-maintained#readme",
-    "sponsor": {
-        "url": "https://github.com/sponsors/ArvtekEarn"
-    }
+    "homepage": "https://github.com/ArvtekEarn/codemetrics-maintained#readme"
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.27.1 (16 December 2026)
+
+- Removed the Sponsor link (it pointed to a GitHub Sponsors page that does not exist).
+
 ## 1.27.0 — CodeMetrics (Maintained), first release (ArvtekEarn)
 
 Fork of kisstkondoros.vscode-codemetrics 1.26.1 (28 Dec 2022). Same settings, same defaults, same commands; code
