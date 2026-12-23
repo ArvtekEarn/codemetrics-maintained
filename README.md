@@ -315,4 +315,4 @@ https://github.com/ArvtekEarn/codemetrics-maintained.
 
 ---
 
-Built with AI coding agents; every release is reviewed and approved by the maintainer.
+Built with AI coding agents.
